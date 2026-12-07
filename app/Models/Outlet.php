@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Outlet extends Model
@@ -77,6 +78,11 @@ class Outlet extends Model
         return Attribute::make(
             set: fn (string $value): string => strtoupper(trim($value)),
         );
+    }
+
+    public function organizationalUnit(): HasOne
+    {
+        return $this->hasOne(OrganizationalUnit::class, 'outlet_id');
     }
 
     /**

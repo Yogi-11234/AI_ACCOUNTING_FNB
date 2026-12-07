@@ -7,19 +7,33 @@ use App\Http\Requests\StoreOutletRequest;
 use App\Http\Requests\UpdateOutletRequest;
 use App\Http\Resources\OutletResource;
 use App\Models\Outlet;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Gate;
 
 class OutletController extends Controller
 {
     /**
-     * Display a paginated list of outlets with optional filters.
+     * Display a paginated list of outlets scoped to the user's organizational access.
      */
     public function index(Request $request): AnonymousResourceCollection
     {
+        Gate::authorize('viewAny', Outlet::class);
+
+        /** @var User $actor */
+        $actor = $request->user();
+
         $query = Outlet::query()->orderBy('code');
+
+        if (! $actor->hasGlobalOrganizationalScope()) {
+            $unitIds = $actor->authorizedOrganizationalUnitIds();
+            $query->whereHas('organizationalUnit', function (Builder $builder) use ($unitIds): void {
+                $builder->whereIn('organizational_units.id', $unitIds);
+            });
+        }
 
         if ($request->has('is_active')) {
             $isActive = filter_var(
@@ -62,6 +76,8 @@ class OutletController extends Controller
      */
     public function store(StoreOutletRequest $request): JsonResponse
     {
+        Gate::authorize('create', Outlet::class);
+
         $outlet = Outlet::create($request->validated());
         $outlet->refresh();
 
@@ -75,6 +91,8 @@ class OutletController extends Controller
      */
     public function show(Outlet $outlet): OutletResource
     {
+        Gate::authorize('view', $outlet);
+
         return new OutletResource($outlet);
     }
 
@@ -83,6 +101,8 @@ class OutletController extends Controller
      */
     public function update(UpdateOutletRequest $request, Outlet $outlet): OutletResource
     {
+        Gate::authorize('update', $outlet);
+
         $outlet->update($request->validated());
 
         return new OutletResource($outlet->fresh());
@@ -93,6 +113,8 @@ class OutletController extends Controller
      */
     public function destroy(Outlet $outlet): JsonResponse
     {
+        Gate::authorize('delete', $outlet);
+
         $outlet->delete();
 
         return response()->json([

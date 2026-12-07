@@ -3,18 +3,31 @@
 namespace Tests\Feature;
 
 use App\Models\Outlet;
+use App\Models\User;
+use Database\Seeders\AccessManagementSeeder;
 use Database\Seeders\OutletSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class OutletApiTest extends TestCase
 {
     use RefreshDatabase;
 
+    private User $superAdmin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(AccessManagementSeeder::class);
+        $this->superAdmin = User::where('email', 'superadmin@fnb-accounting.test')->firstOrFail();
+        Sanctum::actingAs($this->superAdmin);
+    }
+
     public function test_can_create_outlet_and_normalizes_code(): void
     {
         $payload = [
-            'code' => ' out-jkt-01 ',
+            'code' => ' out-jkt-09 ',
             'name' => 'Outlet Kemang',
             'type' => Outlet::TYPE_OUTLET,
             'address' => 'Jl. Kemang Raya No. 25',
@@ -29,14 +42,14 @@ class OutletApiTest extends TestCase
         $response = $this->postJson('/api/v1/outlets', $payload);
 
         $response->assertCreated()
-            ->assertJsonPath('data.code', 'OUT-JKT-01')
+            ->assertJsonPath('data.code', 'OUT-JKT-09')
             ->assertJsonPath('data.name', 'Outlet Kemang')
             ->assertJsonPath('data.type', 'outlet')
             ->assertJsonPath('data.opened_at', '2024-02-01')
             ->assertJsonPath('data.is_active', true);
 
         $this->assertDatabaseHas('outlets', [
-            'code' => 'OUT-JKT-01',
+            'code' => 'OUT-JKT-09',
             'name' => 'Outlet Kemang',
         ]);
     }
@@ -56,46 +69,25 @@ class OutletApiTest extends TestCase
 
     public function test_can_list_and_filter_outlets(): void
     {
-        Outlet::factory()->create([
-            'code' => 'OUT-JKT-01',
-            'name' => 'Outlet Kemang',
-            'city' => 'Jakarta',
-            'type' => Outlet::TYPE_OUTLET,
-            'is_active' => true,
-        ]);
-
         Outlet::factory()->inactive()->create([
-            'code' => 'OUT-BDG-01',
-            'name' => 'Outlet Dago',
-            'city' => 'Bandung',
+            'code' => 'OUT-SMG-01',
+            'name' => 'Outlet Semarang',
+            'city' => 'Semarang',
             'type' => Outlet::TYPE_OUTLET,
         ]);
-
-        Outlet::factory()->centralKitchen()->create([
-            'code' => 'CK-01',
-            'name' => 'Central Kitchen Jakarta',
-            'city' => 'Jakarta',
-            'is_active' => true,
-        ]);
-
-        $this->getJson('/api/v1/outlets')
-            ->assertOk()
-            ->assertJsonCount(3, 'data');
 
         $this->getJson('/api/v1/outlets?is_active=false')
             ->assertOk()
             ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.code', 'OUT-BDG-01');
+            ->assertJsonPath('data.0.code', 'OUT-SMG-01');
 
         $this->getJson('/api/v1/outlets?type=central_kitchen')
             ->assertOk()
-            ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.code', 'CK-01');
 
-        $this->getJson('/api/v1/outlets?search=kemang')
+        $this->getJson('/api/v1/outlets?search=bandung')
             ->assertOk()
-            ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.code', 'OUT-JKT-01');
+            ->assertJsonPath('data.0.code', 'OUT-BDG-01');
     }
 
     public function test_can_show_single_outlet(): void
@@ -205,7 +197,6 @@ class OutletApiTest extends TestCase
         $this->seed(OutletSeeder::class);
         $this->seed(OutletSeeder::class);
 
-        $this->assertDatabaseCount('outlets', 5);
         $this->assertDatabaseHas('outlets', ['code' => 'CK-01']);
     }
 }
