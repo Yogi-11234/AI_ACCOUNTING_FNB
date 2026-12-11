@@ -26,6 +26,8 @@ class UserActivityLog extends Model
         'remember_token',
         'secret',
         'api_token',
+        'account_number',
+        'bank_account_number',
     ];
 
     protected $fillable = [
@@ -83,7 +85,7 @@ class UserActivityLog extends Model
     }
 
     /**
-     * Recursively redact authentication secrets from metadata payloads.
+     * Recursively redact authentication and banking secrets from metadata payloads.
      *
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
