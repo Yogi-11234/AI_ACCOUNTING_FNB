@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
 class RolePermissionSeeder extends Seeder
 {
     /**
-     * Seed baseline permissions and the 10 core F&B system roles (BP-002 + BP-003).
+     * Seed baseline permissions and the 10 core F&B system roles (BP-002 + BP-003 + BP-004).
      */
     public function run(): void
     {
@@ -62,6 +62,22 @@ class RolePermissionSeeder extends Seeder
             ['code' => 'vendors.documents.view', 'name' => 'View and Download Vendor Documents', 'module' => 'vendors', 'is_critical' => false],
             ['code' => 'vendors.documents.manage', 'name' => 'Upload and Remove Vendor Documents', 'module' => 'vendors', 'is_critical' => false],
             ['code' => 'vendors.audit.view', 'name' => 'View Vendor Audit History', 'module' => 'vendors', 'is_critical' => false],
+
+            // Product & Ingredient Master Data (BP-004)
+            ['code' => 'product-categories.view', 'name' => 'View Product Categories', 'module' => 'products', 'is_critical' => false],
+            ['code' => 'product-categories.manage', 'name' => 'Manage Product Categories', 'module' => 'products', 'is_critical' => false],
+            ['code' => 'units.view', 'name' => 'View Units of Measurement', 'module' => 'products', 'is_critical' => false],
+            ['code' => 'units.manage', 'name' => 'Manage Units of Measurement', 'module' => 'products', 'is_critical' => true],
+            ['code' => 'unit-conversions.view', 'name' => 'View and Calculate Unit Conversions', 'module' => 'products', 'is_critical' => false],
+            ['code' => 'unit-conversions.manage', 'name' => 'Manage Unit Conversions', 'module' => 'products', 'is_critical' => true],
+            ['code' => 'products.view', 'name' => 'View Products', 'module' => 'products', 'is_critical' => false],
+            ['code' => 'products.create', 'name' => 'Create Products', 'module' => 'products', 'is_critical' => false],
+            ['code' => 'products.update', 'name' => 'Update Products and Vendor Assignments', 'module' => 'products', 'is_critical' => false],
+            ['code' => 'products.status.manage', 'name' => 'Activate or Deactivate Products', 'module' => 'products', 'is_critical' => false],
+            ['code' => 'products.delete', 'name' => 'Archive Products', 'module' => 'products', 'is_critical' => true],
+            ['code' => 'ingredients.view', 'name' => 'View Ingredients', 'module' => 'products', 'is_critical' => false],
+            ['code' => 'ingredients.manage', 'name' => 'Create and Update Ingredients', 'module' => 'products', 'is_critical' => false],
+            ['code' => 'products.audit.view', 'name' => 'View Product and Ingredient Audit History', 'module' => 'products', 'is_critical' => false],
         ];
 
         $permissionMap = [];
@@ -128,6 +144,12 @@ class RolePermissionSeeder extends Seeder
                     'vendors.tax.view',
                     'vendors.documents.view',
                     'vendors.audit.view',
+                    'product-categories.view',
+                    'units.view',
+                    'unit-conversions.view',
+                    'products.view',
+                    'ingredients.view',
+                    'products.audit.view',
                 ],
             ],
             [
@@ -147,12 +169,17 @@ class RolePermissionSeeder extends Seeder
                     'vendors.tax.view',
                     'vendors.tax.manage',
                     'vendors.documents.view',
+                    'product-categories.view',
+                    'units.view',
+                    'unit-conversions.view',
+                    'products.view',
+                    'ingredients.view',
                 ],
             ],
             [
                 'code' => 'procurement_staff',
                 'name' => 'Procurement Staff',
-                'description' => 'Registers and maintains vendor profiles, categories, contacts, addresses, and documents.',
+                'description' => 'Registers and maintains vendors, product categories, products, and ingredients.',
                 'scope_level' => Role::SCOPE_GLOBAL,
                 'is_system' => true,
                 'grants_all_permissions' => false,
@@ -169,12 +196,22 @@ class RolePermissionSeeder extends Seeder
                     'vendors.tax.view',
                     'vendors.documents.view',
                     'vendors.documents.manage',
+                    'product-categories.view',
+                    'product-categories.manage',
+                    'units.view',
+                    'unit-conversions.view',
+                    'products.view',
+                    'products.create',
+                    'products.update',
+                    'products.status.manage',
+                    'ingredients.view',
+                    'ingredients.manage',
                 ],
             ],
             [
                 'code' => 'kitchen_manager',
                 'name' => 'Kitchen Manager',
-                'description' => 'Manages assigned Central Kitchen unit and kitchen employee information.',
+                'description' => 'Manages assigned Central Kitchen unit, kitchen employees, and ingredient master data.',
                 'scope_level' => Role::SCOPE_UNIT,
                 'is_system' => true,
                 'grants_all_permissions' => false,
@@ -184,6 +221,12 @@ class RolePermissionSeeder extends Seeder
                     'outlets.view',
                     'employees.view',
                     'employees.update',
+                    'product-categories.view',
+                    'units.view',
+                    'unit-conversions.view',
+                    'products.view',
+                    'ingredients.view',
+                    'ingredients.manage',
                 ],
             ],
             [
@@ -197,6 +240,8 @@ class RolePermissionSeeder extends Seeder
                 'permissions' => [
                     'organization.view',
                     'outlets.view',
+                    'units.view',
+                    'ingredients.view',
                 ],
             ],
             [
@@ -212,6 +257,7 @@ class RolePermissionSeeder extends Seeder
                     'outlets.view',
                     'employees.view',
                     'employees.update',
+                    'products.view',
                 ],
             ],
             [
@@ -230,7 +276,7 @@ class RolePermissionSeeder extends Seeder
             [
                 'code' => 'executive_viewer',
                 'name' => 'Management / Executive Viewer',
-                'description' => 'Read-only visibility into organizational, user, vendor, and audit reports.',
+                'description' => 'Read-only visibility into organizational, user, vendor, product, and audit reports.',
                 'scope_level' => Role::SCOPE_GLOBAL,
                 'is_system' => true,
                 'grants_all_permissions' => false,
@@ -249,6 +295,12 @@ class RolePermissionSeeder extends Seeder
                     'vendors.tax.view',
                     'vendors.documents.view',
                     'vendors.audit.view',
+                    'product-categories.view',
+                    'units.view',
+                    'unit-conversions.view',
+                    'products.view',
+                    'ingredients.view',
+                    'products.audit.view',
                 ],
             ],
         ];

@@ -143,6 +143,13 @@ class Vendor extends Model
         return $this->hasMany(VendorDocument::class)->orderByDesc('id');
     }
 
+    public function products(): BelongsToMany
+    {
+        return $this->belongsToMany(Product::class, 'product_vendor_assignments')
+            ->withPivot(['vendor_sku', 'order_unit_id', 'is_preferred', 'is_active', 'notes'])
+            ->withTimestamps();
+    }
+
     public function statusChangedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'status_changed_by');

@@ -2,10 +2,15 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\EmployeeController;
+use App\Http\Controllers\Api\IngredientController;
 use App\Http\Controllers\Api\OrganizationalUnitController;
 use App\Http\Controllers\Api\OutletController;
 use App\Http\Controllers\Api\PaymentTermController;
+use App\Http\Controllers\Api\ProductCategoryController;
+use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\RoleController;
+use App\Http\Controllers\Api\UnitConversionController;
+use App\Http\Controllers\Api\UnitOfMeasurementController;
 use App\Http\Controllers\Api\UserActivityLogController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\VendorAddressController;
@@ -95,5 +100,24 @@ Route::prefix('v1')->group(function (): void {
         Route::post('vendors/{vendor}/documents', [VendorDocumentController::class, 'store']);
         Route::get('vendors/{vendor}/documents/{document}/download', [VendorDocumentController::class, 'download']);
         Route::delete('vendors/{vendor}/documents/{document}', [VendorDocumentController::class, 'destroy']);
+
+        // Product & Ingredient Master Data (BP-004)
+        Route::apiResource('product-categories', ProductCategoryController::class)
+            ->only(['index', 'store', 'show', 'update']);
+        Route::apiResource('units-of-measurement', UnitOfMeasurementController::class)
+            ->only(['index', 'store', 'show', 'update']);
+
+        Route::post('unit-conversions/calculate', [UnitConversionController::class, 'calculate']);
+        Route::apiResource('unit-conversions', UnitConversionController::class)
+            ->only(['index', 'store', 'show', 'update', 'destroy']);
+
+        Route::apiResource('products', ProductController::class);
+        Route::patch('products/{product}/status', [ProductController::class, 'updateStatus']);
+        Route::put('products/{product}/vendors', [ProductController::class, 'syncVendors']);
+        Route::get('products/{product}/audit-logs', [ProductController::class, 'auditLogs']);
+
+        Route::apiResource('ingredients', IngredientController::class)
+            ->only(['index', 'store', 'show', 'update']);
+        Route::patch('ingredients/{ingredient}/status', [IngredientController::class, 'updateStatus']);
     });
 });
